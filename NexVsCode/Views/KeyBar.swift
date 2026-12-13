@@ -32,7 +32,7 @@ struct KeyBar: View {
         KeyDef(title: "Quick Open", key: "p", code: "KeyP", keyCode: 80, primary: true),
         KeyDef(title: "Save", key: "s", code: "KeyS", keyCode: 83, primary: true),
         KeyDef(title: "Undo", key: "z", code: "KeyZ", keyCode: 90, primary: true),
-        KeyDef(title: "Redo", key: "z", code: "KeyZ", keyCode: 90, primary: true, shift: true),
+        KeyDef(title: "Redo", key: "z", code: "KeyZ", keyCode: 90, shift: true, primary: true),
         KeyDef(title: "Find", key: "f", code: "KeyF", keyCode: 70, primary: true),
         KeyDef(title: "Terminal", key: "`", code: "Backquote", keyCode: 192, ctrl: true),
         KeyDef(title: "Comment", key: "/", code: "Slash", keyCode: 191, primary: true)

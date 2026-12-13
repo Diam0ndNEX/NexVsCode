@@ -53,6 +53,12 @@ final class WebCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView,
                  decidePolicyFor navigationResponse: WKNavigationResponse,
                  decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        if !navigationResponse.canShowMIMEType {
+            // File download (or <a download> link): save it and offer sharing.
+            DownloadHandler.handle(navigationResponse, on: controller)
+            decisionHandler(.download)
+            return
+        }
         decisionHandler(.allow)
     }
 

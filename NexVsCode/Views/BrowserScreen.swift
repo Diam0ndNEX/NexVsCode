@@ -69,6 +69,9 @@ struct BrowserScreen: View {
                 controller.dismissPopup()
             }
         }
+        .sheet(item: $controller.shareItem) { item in
+            ShareSheet(url: item.url)
+        }
     }
 
     private var menuButton: some View {

@@ -15,6 +15,13 @@ final class WebController: ObservableObject {
     /// Set by the coordinator when window.open creates a login popup.
     @Published var popup: PopupWebView?
 
+    /// Set when a download finished, so the share sheet can be shown.
+    @Published var shareItem: ShareItem?
+
+    func share(url: URL) {
+        shareItem = ShareItem(url: url)
+    }
+
     func showPopup(_ webView: WKWebView) {
         popup = PopupWebView(webView: webView)
     }
