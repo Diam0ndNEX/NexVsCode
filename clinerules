@@ -1,0 +1,16 @@
+# NexVsCode rules (always apply)
+
+- The full task is in TASK.md. Progress and decisions are in PROGRESS.md. If you are unsure
+  where you are, read PROGRESS.md and TASK.md before doing anything else.
+- You are on Windows and cannot build iOS code. Check every change by pushing to GitHub and
+  reading the Actions result with the gh CLI (TASK.md section 6).
+- Never write or edit an .xcodeproj or .pbxproj. The project comes from project.yml (XcodeGen).
+- No dependencies (no Swift packages, CocoaPods or Carthage). Deployment target iOS 17.0.
+- Keep Swift files under about 250 lines. Edit files; do not rewrite working files from scratch.
+- Read build failures through the error summary only (`gh run view <id> --log-failed`, then the
+  lines with "error:"). Do not load whole logs.
+- After 3 failed fixes for the same error, change the approach. After 10 failed builds in a row,
+  write BLOCKED in PROGRESS.md and stop.
+- Update PROGRESS.md after every step.
+- When the context gets long (about 70% full), make sure PROGRESS.md is current, then continue
+  in a new task with: "Continue the NexVsCode task: read TASK.md and PROGRESS.md."
