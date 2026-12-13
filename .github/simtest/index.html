@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font:16px -apple-system,sans-serif;margin:16px;background:#fff;color:#000}
+pre{background:#eee;padding:8px;white-space:pre-wrap;font-size:13px}.ok{color:#080}.bad{color:#c00}</style></head><body>
+<h2>NexVsCode simulator self-test</h2>
+<textarea id="t" rows="2" style="width:100%">editor stand-in</textarea>
+<pre id="out">running...</pre>
+<script>
+var log=[];
+for (const t of ['keydown','keyup']) document.addEventListener(t,function(e){
+  log.push(e.type+' '+e.key+' code='+e.code+' kc='+e.keyCode+' ctrl='+e.ctrlKey+' shift='+e.shiftKey+' meta='+e.metaKey);},true);
+function line(ok,txt){return '<span class="'+(ok?'ok':'bad')+'">'+(ok?'PASS ':'FAIL ')+txt+'</span>\n';}
+window.addEventListener('load',function(){
+  var o='UA: '+navigator.userAgent+'\n\n';
+  var hasKey=typeof window.__nexKey==='function', hasPrim=typeof window.__nexPrimary==='function';
+  o+=line(hasKey,'__nexKey injected by WKUserScript')+line(hasPrim,'__nexPrimary injected');
+  if(hasKey&&hasPrim){
+    document.getElementById('t').focus();
+    window.__nexKey('Escape','Escape',27,false,false,false);
+    window.__nexPrimary('p','KeyP',80,false,false,false);
+    window.__nexKey('Tab','Tab',9,false,false,true);
+    var joined=log.join('\n');
+    o+=line(/keydown Escape code=Escape kc=27/.test(joined),'Esc keydown has keyCode 27');
+    o+=line(/keydown p code=KeyP kc=80 .*meta=true/.test(joined),'Primary+P sends Meta (Apple UA)');
+    o+=line(/keydown Tab code=Tab kc=9 .*shift=true/.test(joined),'Shift+Tab');
+    o+='\n'+joined;
+  }
+  document.getElementById('out').innerHTML=o;
+});
+</script></body></html>

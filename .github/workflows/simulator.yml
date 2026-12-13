@@ -1,0 +1,72 @@
+name: Simulator test
+on:
+  workflow_dispatch:
+  push:
+    branches: [simulator-test]
+jobs:
+  sim:
+    runs-on: macos-15
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [iPhone, iPad]
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - name: Build for simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project NexVsCode.xcodeproj -scheme NexVsCode -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: Serve test page
+        run: |
+          (cd .github/simtest && nohup python3 -m http.server 8080 >/tmp/http.log 2>&1 &)
+          sleep 2; curl -sf http://localhost:8080/ | head -3
+      - name: Boot simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          kind='${{ matrix.kind }}'
+          for rt,devs in sorted(json.load(sys.stdin)['devices'].items(), reverse=True):
+              if 'iOS' not in rt: continue
+              for d in devs:
+                  if d['name'].startswith(kind) and d['isAvailable']:
+                      print(d['udid']); sys.exit()
+          ")
+          echo "UDID=$UDID" >> $GITHUB_ENV
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl list devices | grep "$UDID"
+      - name: Install, first launch (connection list)
+        run: |
+          APP=build/Build/Products/Debug-iphonesimulator/NexVsCode.app
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p shots
+          xcrun simctl launch "$UDID" com.diam0ndnex.nexvscode
+          sleep 8
+          xcrun simctl io "$UDID" screenshot shots/1-list-${{ matrix.kind }}.png
+          xcrun simctl terminate "$UDID" com.diam0ndnex.nexvscode
+      - name: Preseed connection to test page, relaunch
+        run: |
+          ID=$(uuidgen)
+          HEX=$(printf '[{"id":"%s","name":"Self-test","url":"http://localhost:8080/","desktopMode":false}]' "$ID" | xxd -p | tr -d '\n')
+          xcrun simctl spawn "$UDID" defaults write com.diam0ndnex.nexvscode servers.v1 -data "$HEX"
+          xcrun simctl spawn "$UDID" defaults write com.diam0ndnex.nexvscode lastServer.id "$ID"
+          xcrun simctl launch "$UDID" com.diam0ndnex.nexvscode
+          sleep 12
+          xcrun simctl io "$UDID" screenshot shots/2-selftest-${{ matrix.kind }}.png
+          xcrun simctl spawn "$UDID" launchctl list | grep -i nexvscode || echo "APP NOT RUNNING"
+      - name: Crash logs
+        if: always()
+        run: |
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i nexvscode || echo "no crash reports"
+          grep GET /tmp/http.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sim-${{ matrix.kind }}
+          path: |
+            shots
+            build.log
