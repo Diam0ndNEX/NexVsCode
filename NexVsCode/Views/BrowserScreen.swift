@@ -18,8 +18,10 @@ struct BrowserScreen: View {
     @State private var keepAwake: Bool
 
     init(server: Server, settings: AppSettings) {
+        // Local instances avoid "used before being initialized" in a view init.
+        let controller = WebController()
         self.server = server
-        _controller = StateObject(wrappedValue: WebController())
+        _controller = StateObject(wrappedValue: controller)
         _coordinator = State(initialValue: WebCoordinator(server: server, controller: controller))
         _showKeyBar = State(initialValue: settings.keyBarDefaultOn)
         _keepAwake = State(initialValue: settings.keepAwakeDefault)
