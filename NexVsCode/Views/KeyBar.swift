@@ -48,9 +48,7 @@ struct KeyBar: View {
                 modifierButton(title: "Ctrl", active: stickyCtrl) { stickyCtrl.toggle() }
                 modifierButton(title: "Alt", active: stickyAlt) { stickyAlt.toggle() }
                 ForEach(definitions) { definition in
-                    Button(definition.title) {
-                        send(definition)
-                    } label: {
+                    Button(action: { send(definition) }) {
                         keyCap(definition.title)
                     }
                     .buttonStyle(.plain)
