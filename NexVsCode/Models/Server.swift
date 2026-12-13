@@ -1,7 +1,7 @@
 import Foundation
 import UIKit
 
-struct Server: Identifiable, Codable, Equatable {
+struct Server: Identifiable, Codable, Hashable {
     var id: UUID = UUID()
     var name: String
     var url: String
@@ -21,5 +21,9 @@ struct Server: Identifiable, Codable, Equatable {
 
     static func == (lhs: Server, rhs: Server) -> Bool {
         lhs.id == rhs.id
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
     }
 }
