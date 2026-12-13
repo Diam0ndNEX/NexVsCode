@@ -49,6 +49,11 @@ final class ServerStore: ObservableObject {
         save()
     }
 
+    func delete(_ server: Server) {
+        servers.removeAll { $0.id == server.id }
+        save()
+    }
+
     func move(from source: IndexSet, to destination: Int) {
         servers.move(fromOffsets: source, toOffset: destination)
         save()

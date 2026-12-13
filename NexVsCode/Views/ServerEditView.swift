@@ -79,14 +79,22 @@ struct ServerEditView: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") { save() }
-                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(saveDisabled)
             }
         }
+    }
+
+    /// Save is enabled when a name exists, or in tunnel mode when the machine
+    /// name exists (the machine name then becomes the connection name).
+    private var saveDisabled: Bool {
+        if !name.trimmingCharacters(in: .whitespaces).isEmpty { return false }
+        return !(useTunnel && !tunnelName.trimmingCharacters(in: .whitespaces).isEmpty)
     }
 
     private func save() {
         let trimmedName = name.trimmingCharacters(in: .whitespaces)
         let finalURL: String
+        var finalName = trimmedName
         if useTunnel {
             let machine = tunnelName.trimmingCharacters(in: .whitespaces)
             guard !machine.isEmpty else {
@@ -94,6 +102,7 @@ struct ServerEditView: View {
                 return
             }
             finalURL = "https://vscode.dev/tunnel/\(machine)"
+            if finalName.isEmpty { finalName = machine }
         } else {
             let candidate = urlString.trimmingCharacters(in: .whitespaces)
             guard let url = URL(string: candidate),
@@ -108,12 +117,12 @@ struct ServerEditView: View {
 
         if let existing {
             var updated = existing
-            updated.name = trimmedName
+            updated.name = finalName
             updated.url = finalURL
             updated.desktopMode = desktopMode
             store.update(updated)
         } else {
-            store.add(Server(name: trimmedName, url: finalURL, desktopMode: desktopMode))
+            store.add(Server(name: finalName, url: finalURL, desktopMode: desktopMode))
         }
         dismiss()
     }

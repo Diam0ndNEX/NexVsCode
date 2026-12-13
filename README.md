@@ -24,7 +24,8 @@ the laptop. The main use: watch and chat with the Cline extension from the phone
 4. First launch: trust the certificate in Settings -> General -> VPN & Device
    Management (iOS may ask once).
 
-No app icon in v1 - the app gets a default one.
+App icon: navy-blue gradient tile with a white `</>` glyph - regenerate or tweak
+the whole set with `powershell -File tools\make-icon.ps1`.
 
 ## Laptop setup
 

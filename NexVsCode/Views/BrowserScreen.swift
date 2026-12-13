@@ -45,7 +45,7 @@ struct BrowserScreen: View {
                 }
                 Spacer()
                 if showKeyBar {
-                    KeyBar(controller: controller)
+                    KeyBar(controller: controller, onHide: { showKeyBar = false })
                 }
             }
         }
@@ -63,6 +63,7 @@ struct BrowserScreen: View {
             NavigationStack {
                 SettingsView()
             }
+            .presentationDetents([.medium, .large])
         }
         .sheet(item: $controller.popup) { host in
             PopupSheet(host: host) {
