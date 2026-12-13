@@ -22,6 +22,8 @@ M3 - Login popups.
 - M2 run 49089367128: FAILURE - BrowserScreen.init used `controller` property before
   initialization. Fix: create WebController as a local in init.
 - M2 run 49090268178: SUCCESS. M2 done (3 builds, 2 failures fixed).
+- M3 run 49091079072: FAILURE - PopupSheet.swift missing `import SwiftUI` (View/Context not
+  in scope; BrowserScreen sheet error was a cascade). Fix: added the import.
 
 ## Decisions
 - Added `Web/WebController.swift` (extra file beyond the TASK layout) because section 8

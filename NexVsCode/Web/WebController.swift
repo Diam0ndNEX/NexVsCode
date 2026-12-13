@@ -55,6 +55,17 @@ final class WebController: ObservableObject {
                                      completionHandler: nil)
     }
 
+    /// Sends one key (or shortcut) to the page via the injected KeyScript.
+    func sendKey(key: String, code: String, keyCode: Int,
+                 ctrl: Bool = false, alt: Bool = false, shift: Bool = false,
+                 primary: Bool = false) {
+        guard let webView else { return }
+        let function = primary ? "__nexPrimary" : "__nexKey"
+        let js = "window.\(function)(\(KeyScript.jsString(key)), \(KeyScript.jsString(code)), \(keyCode), \(ctrl), \(alt), \(shift))"
+        webView.evaluateJavaScript(js, completionHandler: nil)
+        refocus()
+    }
+
     func markFailure(serverName: String) {
         hasFailedLoad = true
         failedServerName = serverName

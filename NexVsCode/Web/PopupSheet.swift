@@ -1,3 +1,4 @@
+import SwiftUI
 import WebKit
 
 /// Identifiable wrapper so a popup web view can drive `.sheet(item:)`.

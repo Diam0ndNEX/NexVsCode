@@ -19,6 +19,10 @@ struct WebView: UIViewRepresentable {
         configuration.defaultWebpagePreferences.allowsContentJavaScript = true
         configuration.defaultWebpagePreferences.preferredContentMode =
             server.desktopMode ? .desktop : .mobile
+        // Key helper for the key bar, available in every frame.
+        configuration.userContentController.add(WKUserScript(source: KeyScript.source,
+                                                             injectionTime: .atDocumentStart,
+                                                             forMainFrameOnly: false))
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.uiDelegate = context.coordinator

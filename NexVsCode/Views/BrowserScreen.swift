@@ -44,7 +44,9 @@ struct BrowserScreen: View {
                     menuButton
                 }
                 Spacer()
-                // Key bar (M4) will be inserted here, above the keyboard.
+                if showKeyBar {
+                    KeyBar(controller: controller)
+                }
             }
         }
         .onAppear {
