@@ -1,7 +1,13 @@
 # PROGRESS
 
 ## Milestones
-- [ ] M1 - Pipeline proof (minimal app: NexVsCodeApp + WebView loading https://vscode.dev)
+- [x] M1 - Pipeline proof (minimal app: NexVsCodeApp + WebView loading https://vscode.dev)
+
+## Current milestone
+M2 - Connections and the browser screen.
+
+## Build log
+- M1 run 49087499274: SUCCESS (21s), artifact NexVsCode-ipa exists. 0 failures.
 - [ ] M2 - Connections and the browser screen (Server, ServerStore, ServerListView, BrowserScreen, WebCoordinator, ErrorOverlay)
 - [ ] M3 - Login popups (PopupSheet, createWebViewWith, JS alert/confirm/prompt)
 - [ ] M4 - Key bar (KeyBar + KeyScript injection)
