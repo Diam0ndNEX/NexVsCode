@@ -27,12 +27,22 @@ struct ShareSheet: UIViewControllerRepresentable {
 enum DownloadHandler {
     static func handle(_ navigationResponse: WKNavigationResponse,
                        on controller: WebController) {
-        navigationResponse.response.download(with: .documentDirectory) { result in
-            if case .success(let fileURL) = result {
+        guard let url = navigationResponse.response.url else { return }
+        let fileName = url.lastPathComponent
+        URLSession.shared.downloadTask(with: url) { location, _, error in
+            guard let location, error == nil else { return }
+            let documents = FileManager.default.urls(for: .documentDirectory,
+                                                     in: .userDomainMask)[0]
+            let destination = documents.appendingPathComponent(fileName)
+            do {
+                try? FileManager.default.removeItem(at: destination)
+                try FileManager.default.moveItem(at: location, to: destination)
                 DispatchQueue.main.async {
-                    controller.share(url: fileURL)
+                    controller.share(url: destination)
                 }
+            } catch {
+                // Download failed silently; nothing to share.
             }
-        }
+        }.resume()
     }
 }
