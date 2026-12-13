@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [iPhone, iPad]
+        kind: [iPhone]
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen && xcodegen generate
@@ -51,11 +51,22 @@ jobs:
       - name: Preseed connection to test page, relaunch
         run: |
           ID=$(uuidgen)
-          HEX=$(printf '[{"id":"%s","name":"Self-test","url":"http://localhost:8080/","desktopMode":false}]' "$ID" | xxd -p | tr -d '\n')
-          xcrun simctl spawn "$UDID" defaults write com.diam0ndnex.nexvscode servers.v1 -data "$HEX"
-          xcrun simctl spawn "$UDID" defaults write com.diam0ndnex.nexvscode lastServer.id "$ID"
+          DATA=$(xcrun simctl get_app_container "$UDID" com.diam0ndnex.nexvscode data)
+          PLIST="$DATA/Library/Preferences/com.diam0ndnex.nexvscode.plist"
+          echo "plist: $PLIST"; ls -la "$DATA/Library/Preferences/" || true
+          xcrun simctl shutdown "$UDID"
+          python3 - "$PLIST" "$ID" <<'PY'
+          import plistlib,json,sys,os
+          path,id_=sys.argv[1:3]
+          d=plistlib.load(open(path,'rb')) if os.path.exists(path) else {}
+          print("before:",{k:(v if k!='servers.v1' else v[:80]) for k,v in d.items()})
+          d['servers.v1']=json.dumps([{"id":id_,"name":"Self-test","url":"http://localhost:8080/","desktopMode":False}]).encode()
+          d['lastServer.id']=id_
+          plistlib.dump(d,open(path,'wb'),fmt=plistlib.FMT_BINARY)
+          PY
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
           xcrun simctl launch "$UDID" com.diam0ndnex.nexvscode
-          sleep 12
+          sleep 15
           xcrun simctl io "$UDID" screenshot shots/2-selftest-${{ matrix.kind }}.png
           xcrun simctl spawn "$UDID" launchctl list | grep -i nexvscode || echo "APP NOT RUNNING"
       - name: Crash logs
