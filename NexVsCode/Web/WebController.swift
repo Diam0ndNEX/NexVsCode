@@ -12,6 +12,17 @@ final class WebController: ObservableObject {
     @Published private(set) var hasFailedLoad = false
     @Published private(set) var failedServerName = ""
 
+    /// Set by the coordinator when window.open creates a login popup.
+    @Published var popup: PopupWebView?
+
+    func showPopup(_ webView: WKWebView) {
+        popup = PopupWebView(webView: webView)
+    }
+
+    func dismissPopup() {
+        popup = nil
+    }
+
     func reload() {
         webView?.reload()
     }

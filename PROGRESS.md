@@ -2,13 +2,13 @@
 
 ## Milestones
 - [x] M1 - Pipeline proof (minimal app: NexVsCodeApp + WebView loading https://vscode.dev)
-- [ ] M2 - Connections and the browser screen (Server, ServerStore, ServerListView, BrowserScreen, WebCoordinator, ErrorOverlay)
+- [x] M2 - Connections and the browser screen (Server, ServerStore, ServerListView, BrowserScreen, WebCoordinator, ErrorOverlay)
 - [ ] M3 - Login popups (PopupSheet, createWebViewWith, JS alert/confirm/prompt)
 - [ ] M4 - Key bar (KeyBar + KeyScript injection)
 - [ ] M5 - Downloads, settings, README (DownloadHandler, SettingsView, file sharing, README)
 
 ## Current milestone
-M2 - all files written; waiting for green build after 2 fixes.
+M3 - Login popups.
 
 ## Environment notes
 - Windows, git 2.56.1 works. `gh` is NOT on PATH; use `& 'C:\Program Files\GitHub CLI\gh.exe'`.
@@ -21,6 +21,7 @@ M2 - all files written; waiting for green build after 2 fixes.
   Fix: Server conforms to Hashable (hash by id).
 - M2 run 49089367128: FAILURE - BrowserScreen.init used `controller` property before
   initialization. Fix: create WebController as a local in init.
+- M2 run 49090268178: SUCCESS. M2 done (3 builds, 2 failures fixed).
 
 ## Decisions
 - Added `Web/WebController.swift` (extra file beyond the TASK layout) because section 8

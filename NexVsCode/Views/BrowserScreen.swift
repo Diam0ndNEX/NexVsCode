@@ -62,6 +62,11 @@ struct BrowserScreen: View {
                 SettingsView()
             }
         }
+        .sheet(item: $controller.popup) { host in
+            PopupSheet(host: host) {
+                controller.dismissPopup()
+            }
+        }
     }
 
     private var menuButton: some View {
