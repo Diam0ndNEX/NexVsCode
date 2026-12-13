@@ -9,6 +9,7 @@
 
 ## Current milestone
 All milestones done. App is feature-complete per TASK.md.
+Polish pass done: app icon + UI/UX optimization for iPhone and iPad (see `## Polish`).
 
 ## Environment notes
 - Windows, git 2.56.1 works. `gh` is NOT on PATH; use `& 'C:\Program Files\GitHub CLI\gh.exe'`.
@@ -47,6 +48,11 @@ All milestones done. App is feature-complete per TASK.md.
   - ServerEditView: in tunnel mode the machine name autofills the connection name;
     Save enables accordingly.
   - ServerStore.delete(_ server:) added for context-menu deletes.
+
+- Polish run 49096486531: FAILURE - `Button(title) { } label: { }` mixing a
+  trailing closure with `label:` has no matching initializer.
+  Fix: explicit `Button(action:label:)` form in KeyBar.
+- Polish run 49097505547: SUCCESS - icon + UI/UX polish, artifact NexVsCode-ipa.
 
 ## Decisions
 - Added `Web/WebController.swift` (extra file beyond the TASK layout) because section 8
