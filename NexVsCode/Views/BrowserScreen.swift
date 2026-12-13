@@ -30,7 +30,7 @@ struct BrowserScreen: View {
     var body: some View {
         ZStack {
             WebView(server: server, controller: controller, coordinator: coordinator)
-                .ignoresSafeArea()
+                .ignoresSafeArea(.container, edges: .bottom)
 
             if controller.hasFailedLoad {
                 ErrorOverlay(serverName: controller.failedServerName,
@@ -49,6 +49,8 @@ struct BrowserScreen: View {
                 }
             }
         }
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
         .onAppear {
             AppSettings.rememberLastServer(id: server.id)
             UIApplication.shared.isIdleTimerDisabled = keepAwake
